@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Adivina Pokémon</title>
+  <style>
+    body {
+      background: url('descarga.png');
+      background-size: 1000px 750px;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      margin: 0;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      margin-bottom: 30px;
+      background: rgba(205, 252, 248, 0.8);
+      padding: 15px;
+      border-radius: 10px;
+    }
+    .header img { height: 255px; }
+    #puntos {
+      font-size: 2em;
+      font-weight: bold;
+      color: white;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+    }
+    #zona-juego {
+      min-height: 150px;
+      border: 3px dashed #958fcf;
+      margin: 20px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.9);
+      border-radius: 10px;
+      max-width: 400px;
+    }
+    #contenedor-pokemons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      max-width: 600px;
+      margin: 30px auto;
+    }
+    .pokemon-item img {
+      width: 180px;
+      cursor: move;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="pokemon.jpg" alt="Logo">
+    <div id="puntos">Puntos: 0</div>
+  </div>
+
+  <div id="zona-juego" ondrop="soltar(event)" ondragover="event.preventDefault()"></div>
+  
+  <div id="contenedor-pokemons"></div>
+
+  <script>
+    const pokemons = ["pikachu","eevee","bulbasaur","charmander","cubone","jigglypuff","ponyta","squirtle","snorlax","lapras"];
+    let puntuacion = 0;
+    let secreto;
+
+    function iniciar() {
+      const elegidos = pokemons.sort(() => Math.random() - 0.5).slice(0, 3);
+      secreto = elegidos[Math.floor(Math.random() * 3)];
+      
+      document.getElementById('zona-juego').innerHTML = '<h2 style="color:#c8acf5;font-size:1.8em">' + secreto + '</h2>';
+      
+      let html = '';
+      for(let i = 0; i < elegidos.length; i++) {
+        html += '<div class="pokemon-item"><img src="' + elegidos[i] + '.jpg" id="' + elegidos[i] + '" draggable="true" ondragstart="arrastrar(event)"></div>';
+      }
+      document.getElementById('contenedor-pokemons').innerHTML = html;
+    }
+
+    function arrastrar(e) {
+      e.dataTransfer.setData("text", e.target.id);
+    }
+
+    function soltar(e) {
+      e.preventDefault();
+      const arrastrado = e.dataTransfer.getData("text");
+      
+      if(arrastrado === secreto) {
+        puntuacion++;
+        document.getElementById('puntos').innerHTML = 'Puntos: ' + puntuacion;
+        e.target.appendChild(document.getElementById(arrastrado));
+      } else {
+        alert('Fallaste');
+        puntuacion = 0;
+        document.getElementById('puntos').innerHTML = 'Puntos: 0';
+      }
+      
+      setTimeout(iniciar, 1000);
+    }
+
+    document.addEventListener('DOMContentLoaded', iniciar);
+  </script>
+</body>
+</html>
